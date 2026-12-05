@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almoxarifado • Cotação Comparativa & Compras</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --warning: #d97706;
+      --info: #0284c7;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --whatsapp: #16a34a;
+      --whatsapp-hover: #15803d;
+      --purple: #7c3aed;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 20px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-whatsapp:hover { background: var(--whatsapp-hover); }
+
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover { opacity: 0.9; }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .btn-light {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-light:hover { background: #e2e8f0; }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { opacity: 0.9; }
+
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Cards de Resumo */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      padding: 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+
+    .stat-card.catalogo { border-left-color: var(--purple); }
+    .stat-card.pedido { border-left-color: var(--warning); }
+    .stat-card.vir { border-left-color: var(--info); }
+    .stat-card.pagamento { border-left-color: var(--success); }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .stat-money {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    /* Abas */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 22px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .tab-btn.catalog-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .tab-btn.dist-tab.active {
+      background: var(--purple);
+      border-color: var(--purple);
+    }
+
+    .badge {
+      background: rgba(0, 0, 0, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .tab-btn.active .badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    /* Barra de Ferramentas */
+    .list-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .toolbar-left {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    input, select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .search-input { width: 100%; max-width: 280px; }
+    .filter-select { width: 100%; max-width: 230px; }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-total-banner {
+      background: #f1f5f9;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Grid de Cotação Comparativa (Catálogo Geral) */
+    .catalog-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .material-group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .material-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .material-group-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unit-tag {
+      font-size: 0.75rem;
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .offers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .offer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      flex-wrap: wrap;
+      transition: all 0.15s ease;
+    }
+
+    .offer-row.cheapest {
+      background: var(--success-bg);
+      border-color: #6ee7b7;
+    }
+
+    .offer-row.in-cart {
+      border-left: 4px solid var(--primary);
+      background: #eff6ff;
+    }
+
+    .offer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    /* Caixinha de Seleção (Checkbox) */
+    .order-checkbox {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .dist-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .cheapest-badge {
+      background: var(--success);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .in-order-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .offer-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .price-display {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 95px;
+      text-align: right;
+    }
+
+    .offer-row.cheapest .price-display {
+      color: var(--success);
+    }
+
+    .inline-qty-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .inline-qty-box input {
+      width: 60px;
+      padding: 4px 6px;
+      border: none;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .inline-qty-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Cards das Listas de Fluxo */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .item-info { flex: 1; min-width: 240px; }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .qty-pill {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .dist-pill {
+      background: #f3e8ff;
+      color: var(--purple);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid #d8b4fe;
+    }
+
+    .price-pill {
+      background: #ecfdf5;
+      color: var(--success);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid #a7f3d0;
+    }
+
+    .item-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 { margin-bottom: 14px; font-size: 1.1rem; }
+    .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .modal-field input, .modal-field select { width: 100%; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-top">
+      <div class="header-title">
+        <h1>📦 Almoxarifado • Cotação & Compras Semanais</h1>
+        <p>Compare preços entre distribuidoras, marque a caixinha do mais barato e envie no WhatsApp</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="openCatalogModal()">➕ Novo Material / Preço</button>
+        <button class="btn btn-purple" onclick="openDistModal()">🏢 + Distribuidora</button>
+        <button class="btn btn-outline" onclick="exportBackup()">💾 Backup</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 Restaurar</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Cards de Atalho e Resumo -->
+    <section class="summary-grid">
+      <div class="stat-card catalogo" onclick="switchTab('catalogo')">
+        <div class="stat-label">1. Lista Geral & Cotação</div>
+        <div class="stat-value" id="count-catalogo">0</div>
+        <div class="stat-money">materiais comparados</div>
+      </div>
+      <div class="stat-card pedido" onclick="switchTab('pedido')">
+        <div class="stat-label">2. Materiais para Fazer Pedido</div>
+        <div class="stat-value" id="count-pedido">0</div>
+        <div class="stat-money" id="money-pedido">Total: R$ 0,00</div>
+      </div>
+      <div class="stat-card vir" onclick="switchTab('vir')">
+        <div class="stat-label">3. Materiais que Irão Vir</div>
+        <div class="stat-value" id="count-vir">0</div>
+        <div class="stat-money" id="money-vir">Total: R$ 0,00</div>
+      </div>
+      <div class="stat-card pagamento" onclick="switchTab('pagamento')">
+        <div class="stat-label">4. Materiais para Fazer Pagamento</div>
+        <div class="stat-value" id="count-pagamento">0</div>
+        <div class="stat-money" id="money-pagamento" style="color: var(--success);">A pagar: R$ 0,00</div>
+      </div>
+    </section>
+
+    <!-- Abas de Navegação -->
+    <nav class="tabs">
+      <button class="tab-btn catalog-tab active" data-tab="catalogo" onclick="switchTab('catalogo')">
+        ☑️ Lista de Materiais & Preços (Cotação) <span class="badge" id="badge-catalogo">0</span>
+      </button>
+      <button class="tab-btn" data-tab="pedido" onclick="switchTab('pedido')">
+        📝 MATERIAIS PARA FAZER PEDIDO <span class="badge" id="badge-pedido">0</span>
+      </button>
+      <button class="tab-btn" data-tab="vir" onclick="switchTab('vir')">
+        🚚 MATERIAIS QUE IRÃO VIR <span class="badge" id="badge-vir">0</span>
+      </button>
+      <button class="tab-btn" data-tab="pagamento" onclick="switchTab('pagamento')">
+        💰 MATERIAIS PARA FAZER PAGAMENTO <span class="badge" id="badge-pagamento">0</span>
+      </button>
+      <button class="tab-btn dist-tab" data-tab="distribuidoras" onclick="switchTab('distribuidoras')">
+        🏢 Distribuidoras <span class="badge" id="badge-distribuidoras">0</span>
+      </button>
+      <button class="tab-btn" data-tab="historico" onclick="switchTab('historico')">
+        ✅ Pagos <span class="badge" id="badge-historico">0</span>
+      </button>
+    </nav>
+
+    <!-- Barra de Ferramentas e Filtros -->
+    <div class="list-toolbar">
+      <div class="toolbar-left">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Buscar material (ex: tubo, sapato)..." oninput="render()" />
+        <select id="distributorFilter" class="filter-select" onchange="render()">
+          <option value="ALL">🏢 Todas as Distribuidoras</option>
+        </select>
+      </div>
+      <div class="toolbar-right">
+        <div class="tab-total-banner" id="currentTabTotalBanner">Total: R$ 0,00</div>
+        <button class="btn btn-light btn-sm" id="btnCopyText" onclick="copyWhatsAppText()">📋 Copiar Lista</button>
+        <button class="btn btn-whatsapp btn-sm" id="btnSendWpp" onclick="sendDirectWhatsApp()">📲 Mandar no WhatsApp</button>
+        <div id="tabActionExtra"></div>
+      </div>
+    </div>
+
+    <!-- Área Principal -->
+    <section id="mainContainer"></section>
+  </main>
+
+  <!-- Modal: Adicionar / Editar Material e Preço na Distribuidora -->
+  <div class="modal-backdrop" id="catalogModal">
+    <div class="modal">
+      <h3 id="catalogModalTitle">➕ Cadastrar Preço de Material</h3>
+      <input type="hidden" id="catId" />
+      <div class="modal-field">
+        <label>Nome do Material *</label>
+        <input type="text" id="catName" list="materialNamesDatalist" placeholder="Ex: Tubo de PVC 50mm" required />
+        <datalist id="materialNamesDatalist"></datalist>
+      </div>
+      <div class="modal-field">
+        <label>Distribuidora *</label>
+        <input type="text" id="catDistributor" list="distributorDatalist" placeholder="Ex: Dislan ou Bartofil" required />
+        <datalist id="distributorDatalist"></datalist>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label>Unidade</label>
+          <select id="catUnit">
+            <option value="un">un</option>
+            <option value="par">par</option>
+            <option value="barra">barra</option>
+            <option value="cx">cx</option>
+            <option value="pct">pct</option>
+            <option value="kg">kg</option>
+            <option value="lt">lt</option>
+            <option value="mt">mt</option>
+            <option value="rl">rl</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label>Preço Unitário (R$) *</label>
+          <input type="number" id="catPrice" step="0.01" min="0" placeholder="0,00" required />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" onclick="closeCatalogModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveCatalogItem()">Salvar Preço</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Item já na Lista de Pedido / Vir / Pagamento -->
+  <div class="modal-backdrop" id="editOrderModal">
+    <div class="modal">
+      <h3>✏️ Editar Item da Lista</h3>
+      <input type="hidden" id="editOrderId" />
+      <div class="modal-field">
+        <label>Material</label>
+        <input type="text" id="editOrderName" required />
+      </div>
+      <div class="modal-field">
+        <label>Distribuidora</label>
+        <input type="text" id="editOrderDist" list="distributorDatalist" />
+      </div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label>Quantidade</label>
+          <input type="number" id="editOrderQty" step="any" min="0.01" required />
+        </div>
+        <div class="modal-field">
+          <label>Unidade</label>
+          <select id="editOrderUnit">
+            <option value="un">un</option>
+            <option value="par">par</option>
+            <option value="barra">barra</option>
+            <option value="cx">cx</option>
+            <option value="pct">pct</option>
+            <option value="kg">kg</option>
+            <option value="lt">lt</option>
+            <option value="mt">mt</option>
+            <option value="rl">rl</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Preço Unitário (R$)</label>
+        <input type="number" id="editOrderPrice" step="0.01" min="0" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" onclick="closeEditOrderModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveEditOrder()">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Distribuidora -->
+  <div class="modal-backdrop" id="distModal">
+    <div class="modal">
+      <h3 id="distModalTitle">🏢 Cadastrar Distribuidora</h3>
+      <input type="hidden" id="distId" />
+      <div class="modal-field">
+        <label>Nome da Distribuidora *</label>
+        <input type="text" id="distName" placeholder="Ex: Dislan, Bartofil..." required />
+      </div>
+      <div class="modal-field">
+        <label>WhatsApp da Distribuidora (com DDD, opcional)</label>
+        <input type="tel" id="distPhone" placeholder="Ex: 79999998888" />
+      </div>
+      <div class="modal-field">
+        <label>Observação / Vendedor (opcional)</label>
+        <input type="text" id="distNote" placeholder="Ex: Vendedor Marcos - Pedido mínimo R$ 300" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" onclick="closeDistModal()">Cancelar</button>
+        <button class="btn btn-purple" onclick="saveDistributor()">Salvar Distribuidora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ORDER_KEY = 'almox_pedidos_v5';
+    const CATALOG_KEY = 'almox_cotacao_v5';
+    const DIST_KEY = 'almox_distribuidoras_v5';
+
+    let currentTab = 'catalogo';
+
+    // Pedidos ativos (status: 'pedido' | 'vir' | 'pagamento' | 'historico')
+    let orders = JSON.parse(localStorage.getItem(ORDER_KEY)) || [];
+
+    // Distribuidoras cadastradas
+    let distributors = JSON.parse(localStorage.getItem(DIST_KEY)) || [
+      { id: 'd1', name: 'Dislan', phone: '', note: 'Materiais hidráulicos e elétricos' },
+      { id: 'd2', name: 'Bartofil', phone: '', note: 'EPIs, calçados e ferramentas' }
+    ];
+
+    // Catálogo de preços por distribuidora (exemplo inicial com Dislan e Bartofil)
+    let catalog = JSON.parse(localStorage.getItem(CATALOG_KEY)) || [
+      { id: 'c1', name: 'Tubo de PVC 50mm (6m)', distributor: 'Dislan', unit: 'barra', price: 44.90 },
+      { id: 'c2', name: 'Tubo de PVC 50mm (6m)', distributor: 'Bartofil', unit: 'barra', price: 48.50 },
+      { id: 'c3', name: 'Sapato de Segurança Bico PVC', distributor: 'Bartofil', unit: 'par', price: 69.90 },
+      { id: 'c4', name: 'Sapato de Segurança Bico PVC', distributor: 'Dislan', unit: 'par', price: 76.00 },
+      { id: 'c5', name: 'Luva de Borracha Nitrílica', distributor: 'Dislan', unit: 'par', price: 11.50 },
+      { id: 'c6', name: 'Luva de Borracha Nitrílica', distributor: 'Bartofil', unit: 'par', price: 10.80 }
+    ];
+
+    const STATUS_LABELS = {
+      pedido: 'MATERIAIS PARA FAZER PEDIDO',
+      vir: 'MATERIAIS QUE IRÃO VIR',
+      pagamento: 'MATERIAIS PARA FAZER PAGAMENTO',
+      historico: 'CONCLUÍDOS / PAGOS'
+    };
+
+    function saveAll() {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(orders));
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
+      localStorage.setItem(DIST_KEY, JSON.stringify(distributors));
+      updateDatalistsAndFilters();
+      render();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function formatCurrency(val) {
+      const num = parseFloat(val) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getOrderTotal(item) {
+      return (parseFloat(item.qty) || 0) * (parseFloat(item.unitPrice) || 0);
+    }
+
+    function ensureDistributorExists(distName) {
+      if (!distName) return;
+      const exists = distributors.some(d => d.name.toLowerCase() === distName.toLowerCase());
+      if (!exists) {
+        distributors.push({
+          id: 'd_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          name: distName,
+          phone: '',
+          note: ''
+        });
+      }
+    }
+
+    function updateDatalistsAndFilters() {
+      const uniqueMaterials = [...new Set(catalog.map(c => c.name))];
+      document.getElementById('materialNamesDatalist').innerHTML = uniqueMaterials
+        .map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+
+      const allDistNames = [...new Set([
+        ...distributors.map(d => d.name),
+        ...catalog.map(c => c.distributor).filter(Boolean),
+        ...orders.map(o => o.distributor).filter(Boolean)
+      ])];
+
+      document.getElementById('distributorDatalist').innerHTML = allDistNames
+        .map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
+
+      const filterSelect = document.getElementById('distributorFilter');
+      const currentVal = filterSelect.value;
+      filterSelect.innerHTML = `<option value="ALL">🏢 Todas as Distribuidoras</option>` +
+        allDistNames.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      if ([...filterSelect.options].some(o => o.value === currentVal)) {
+        filterSelect.value = currentVal;
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      render();
+    }
+
+    // Marcar / Desmarcar caixinha na Lista de Cotação para adicionar em "MATERIAIS PARA FAZER PEDIDO"
+    function toggleOfferInOrder(catalogId, isChecked) {
+      const offer = catalog.find(c => c.id === catalogId);
+      if (!offer) return;
+
+      if (isChecked) {
+        // Verifica se já está em 'pedido'
+        const existing = orders.find(o => o.status === 'pedido' && o.catalogId === catalogId);
+        if (!existing) {
+          orders.unshift({
+            id: 'ord_' + Date.now(),
+            catalogId: offer.id,
+            name: offer.name,
+            distributor: offer.distributor,
+            qty: 1,
+            unit: offer.unit,
+            unitPrice: offer.price,
+            status: 'pedido',
+            updatedAt: new Date().toLocaleDateString('pt-BR')
+          });
+          showToast(`"${offer.name}" (${offer.distributor}) adicionado à lista de pedido!`);
+        }
+      } else {
+        // Remove da lista 'pedido' se desmarcar
+        orders = orders.filter(o => !(o.status === 'pedido' && o.catalogId === catalogId));
+        showToast(`"${offer.name}" removido da lista de pedido.`);
+      }
+      saveAll();
+    }
+
+    // Alterar quantidade diretamente na caixinha marcada
+    function updateInlineQty(catalogId, newQtyStr) {
+      const qty = parseFloat(newQtyStr);
+      if (isNaN(qty) || qty <= 0) return;
+      const orderItem = orders.find(o => o.status === 'pedido' && o.catalogId === catalogId);
+      if (orderItem) {
+        orderItem.qty = qty;
+        saveAll();
+      }
+    }
+
+    // Adicionar nova oferta de distribuidora para um material já existente
+    function openAddOfferForMaterial(materialName, defaultUnit) {
+      openCatalogModal();
+      document.getElementById('catName').value = materialName;
+      document.getElementById('catUnit').value = defaultUnit || 'un';
+    }
+
+    // Modal de Catálogo / Preço por Distribuidora
+    function openCatalogModal(id = null) {
+      if (id) {
+        const cat = catalog.find(c => c.id === id);
+        if (!cat) return;
+        document.getElementById('catalogModalTitle').textContent = '✏️ Alterar Preço na Distribuidora';
+        document.getElementById('catId').value = cat.id;
+        document.getElementById('catName').value = cat.name;
+        document.getElementById('catDistributor').value = cat.distributor;
+        document.getElementById('catUnit').value = cat.unit;
+        document.getElementById('catPrice').value = cat.price;
+      } else {
+        document.getElementById('catalogModalTitle').textContent = '➕ Adicionar Material e Preço';
+        document.getElementById('catId').value = '';
+        document.getElementById('catName').value = '';
+        document.getElementById('catDistributor').value = '';
+        document.getElementById('catUnit').value = 'un';
+        document.getElementById('catPrice').value = '';
+      }
+      document.getElementById('catalogModal').classList.add('open');
+    }
+
+    function closeCatalogModal() {
+      document.getElementById('catalogModal').classList.remove('open');
+    }
+
+    function saveCatalogItem() {
+      const id = document.getElementById('catId').value;
+      const name = document.getElementById('catName').value.trim();
+      const distributor = document.getElementById('catDistributor').value.trim();
+      const unit = document.getElementById('catUnit').value;
+      const price = parseFloat(document.getElementById('catPrice').value) || 0;
+
+      if (!name || !distributor) {
+        alert('Preencha o nome do material e a distribuidora.');
+        return;
+      }
+
+      ensureDistributorExists(distributor);
+
+      if (id) {
+        const cat = catalog.find(c => c.id === id);
+        if (cat) {
+          cat.name = name;
+          cat.distributor = distributor;
+          cat.unit = unit;
+          cat.price = price;
+
+          // Atualiza também se já estiver marcado na lista "pedido"
+          orders.forEach(o => {
+            if (o.status === 'pedido' && o.catalogId === id) {
+              o.name = name;
+              o.distributor = distributor;
+              o.unit = unit;
+              o.unitPrice = price;
+            }
+          });
+        }
+      } else {
+        // Verifica se já existe exatamente esse material nessa distribuidora
+        const existing = catalog.find(c =>
+          c.name.toLowerCase() === name.toLowerCase() &&
+          c.distributor.toLowerCase() === distributor.toLowerCase()
+        );
+        if (existing) {
+          existing.unit = unit;
+          existing.price = price;
+        } else {
+          catalog.push({
+            id: 'c_' + Date.now(),
+            name,
+            distributor,
+            unit,
+            price
+          });
+        }
+      }
+
+      closeCatalogModal();
+      saveAll();
+      showToast('Preço atualizado na tabela!');
+    }
+
+    function deleteCatalogOffer(id) {
+      if (!confirm('Remover esta oferta de preço?')) return;
+      catalog = catalog.filter(c => c.id !== id);
+      saveAll();
+      showToast('Oferta removida.');
+    }
+
+    // Movimentação entre etapas (Pedido -> Irão Vir -> Pagamento -> Pago)
+    function moveOrder(id, nextStatus) {
+      const item = orders.find(o => o.id === id);
+      if (!item) return;
+
+      item.status = nextStatus;
+      item.updatedAt = new Date().toLocaleDateString('pt-BR');
+      saveAll();
+      showToast(`Movido para: ${STATUS_LABELS[nextStatus]}`);
+    }
+
+    function deleteOrder(id) {
+      if (!confirm('Excluir este item da lista?')) return;
+      orders = orders.filter(o => o.id !== id);
+      saveAll();
+      showToast('Item removido.');
+    }
+
+    function clearHistory() {
+      if (!confirm('Limpar todos os itens já pagos?')) return;
+      orders = orders.filter(o => o.status !== 'historico');
+      saveAll();
+      showToast('Histórico limpo.');
+    }
+
+    // Modal de Edição de Item nas Listas
+    function openEditOrderModal(id) {
+      const item = orders.find(o => o.id === id);
+      if (!item) return;
+      document.getElementById('editOrderId').value = item.id;
+      document.getElementById('editOrderName').value = item.name;
+      document.getElementById('editOrderDist').value = item.distributor || '';
+      document.getElementById('editOrderQty').value = item.qty;
+      document.getElementById('editOrderUnit').value = item.unit || 'un';
+      document.getElementById('editOrderPrice').value = item.unitPrice || 0;
+      document.getElementById('editOrderModal').classList.add('open');
+    }
+
+    function closeEditOrderModal() {
+      document.getElementById('editOrderModal').classList.remove('open');
+    }
+
+    function saveEditOrder() {
+      const id = document.getElementById('editOrderId').value;
+      const item = orders.find(o => o.id === id);
+      if (!item) return;
+
+      item.name = document.getElementById('editOrderName').value.trim();
+      item.distributor = document.getElementById('editOrderDist').value.trim();
+      item.qty = parseFloat(document.getElementById('editOrderQty').value) || 1;
+      item.unit = document.getElementById('editOrderUnit').value;
+      item.unitPrice = parseFloat(document.getElementById('editOrderPrice').value) || 0;
+      item.updatedAt = new Date().toLocaleDateString('pt-BR');
+
+      if (item.distributor) ensureDistributorExists(item.distributor);
+
+      closeEditOrderModal();
+      saveAll();
+      showToast('Item atualizado!');
+    }
+
+    // Gerenciar Distribuidoras
+    function openDistModal(id = null) {
+      if (id) {
+        const d = distributors.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('distModalTitle').textContent = '✏️ Editar Distribuidora';
+        document.getElementById('distId').value = d.id;
+        document.getElementById('distName').value = d.name;
+        document.getElementById('distPhone').value = d.phone || '';
+        document.getElementById('distNote').value = d.note || '';
+      } else {
+        document.getElementById('distModalTitle').textContent = '🏢 Cadastrar Distribuidora';
+        document.getElementById('distId').value = '';
+        document.getElementById('distName').value = '';
+        document.getElementById('distPhone').value = '';
+        document.getElementById('distNote').value = '';
+      }
+      document.getElementById('distModal').classList.add('open');
+    }
+
+    function closeDistModal() {
+      document.getElementById('distModal').classList.remove('open');
+    }
+
+    function saveDistributor() {
+      const id = document.getElementById('distId').value;
+      const name = document.getElementById('distName').value.trim();
+      const phone = document.getElementById('distPhone').value.replace(/\D/g, '');
+      const note = document.getElementById('distNote').value.trim();
+
+      if (!name) return;
+
+      if (id) {
+        const d = distributors.find(x => x.id === id);
+        if (d) {
+          const oldName = d.name;
+          d.name = name;
+          d.phone = phone;
+          d.note = note;
+          catalog.forEach(c => { if (c.distributor === oldName) c.distributor = name; });
+          orders.forEach(o => { if (o.distributor === oldName) o.distributor = name; });
+        }
+      } else {
+        distributors.push({ id: 'd_' + Date.now(), name, phone, note });
+      }
+
+      closeDistModal();
+      saveAll();
+      showToast('Distribuidora salva!');
+    }
+
+    function deleteDistributor(id) {
+      if (!confirm('Remover esta distribuidora?')) return;
+      distributors = distributors.filter(d => d.id !== id);
+      saveAll();
+      showToast('Distribuidora removida.');
+    }
+
+    // WhatsApp (agrupa por distribuidora ou manda direto para a distribuidora filtrada)
+    function buildWhatsAppPayload() {
+      const targetTab = ['pedido', 'vir', 'pagamento', 'historico'].includes(currentTab) ? currentTab : 'pedido';
+      const distFilter = document.getElementById('distributorFilter').value;
+
+      let filtered = orders.filter(o => o.status === targetTab);
+      if (distFilter !== 'ALL') {
+        filtered = filtered.filter(o => o.distributor === distFilter);
+      }
+
+      if (filtered.length === 0) return null;
+
+      let text = `📦 *ALMOXARIFADO - ${STATUS_LABELS[targetTab]}*\n`;
+      text += `📅 Data: ${new Date().toLocaleDateString('pt-BR')}\n`;
+      if (distFilter !== 'ALL') {
+        text += `🏢 Distribuidora: *${distFilter}*\n`;
+      }
+      text += `\n`;
+
+      const groups = {};
+      filtered.forEach(item => {
+        const key = item.distributor || 'Sem distribuidora';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(item);
+      });
+
+      let totalGeral = 0;
+
+      Object.keys(groups).forEach(distName => {
+        if (distFilter === 'ALL') {
+          text += `🏢 *${distName.toUpperCase()}*\n`;
+        }
+        let subDist = 0;
+        groups[distName].forEach((item, idx) => {
+          const totalItem = getOrderTotal(item);
+          subDist += totalItem;
+          totalGeral += totalItem;
+          text += `${idx + 1}. *${item.name}* — ${item.qty} ${item.unit}`;
+          if (item.unitPrice > 0) {
+            text += ` (${formatCurrency(item.unitPrice)}/un = *${formatCurrency(totalItem)}*)`;
+          }
+          text += `\n`;
+        });
+        if (subDist > 0 && Object.keys(groups).length > 1) {
+          text += `_Subtotal ${distName}: ${formatCurrency(subDist)}_\n`;
+        }
+        text += `\n`;
+      });
+
+      if (totalGeral > 0) {
+        text += `💰 *TOTAL GERAL: ${formatCurrency(totalGeral)}*`;
+      }
+
+      let phone = '';
+      if (distFilter !== 'ALL') {
+        const distObj = distributors.find(d => d.name === distFilter);
+        if (distObj && distObj.phone) {
+          phone = distObj.phone.startsWith('55') ? distObj.phone : '55' + distObj.phone;
+        }
+      }
+
+      return { text, phone };
+    }
+
+    function copyWhatsAppText() {
+      const payload = buildWhatsAppPayload();
+      if (!payload) {
+        showToast('Nenhum item nesta lista para copiar.');
+        return;
+      }
+      navigator.clipboard.writeText(payload.text).then(() => {
+        showToast('Lista copiada! Cole no WhatsApp.');
+      });
+    }
+
+    function sendDirectWhatsApp() {
+      const payload = buildWhatsAppPayload();
+      if (!payload) {
+        showToast('Nenhum item na lista de pedido para enviar.');
+        return;
+      }
+      const baseUrl = payload.phone
+        ? `https://wa.me/${payload.phone}?text=`
+        : `https://wa.me/?text=`;
+      window.open(baseUrl + encodeURIComponent(payload.text), '_blank');
+    }
+
+    // Backup e Restauração
+    function exportBackup() {
+      const payload = { orders, catalog, distributors };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `almoxarifado_backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.orders) orders = imported.orders;
+          if (imported.catalog) catalog = imported.catalog;
+          if (imported.distributors) distributors = imported.distributors;
+          saveAll();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          alert('Arquivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function render() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const distFilter = document.getElementById('distributorFilter').value;
+
+      const pedidoItems = orders.filter(o => o.status === 'pedido');
+      const virItems = orders.filter(o => o.status === 'vir');
+      const pagItems = orders.filter(o => o.status === 'pagamento');
+      const histItems = orders.filter(o => o.status === 'historico');
+
+      // Contadores de materiais únicos no catálogo
+      const uniqueMaterialCount = new Set(catalog.map(c => c.name.toLowerCase())).size;
+
+      document.getElementById('count-catalogo').textContent = uniqueMaterialCount;
+      document.getElementById('count-pedido').textContent = pedidoItems.length;
+      document.getElementById('money-pedido').textContent = `Total: ${formatCurrency(pedidoItems.reduce((a, i) => a + getOrderTotal(i), 0))}`;
+
+      document.getElementById('count-vir').textContent = virItems.length;
+      document.getElementById('money-vir').textContent = `Total: ${formatCurrency(virItems.reduce((a, i) => a + getOrderTotal(i), 0))}`;
+
+      document.getElementById('count-pagamento').textContent = pagItems.length;
+      document.getElementById('money-pagamento').textContent = `A pagar: ${formatCurrency(pagItems.reduce((a, i) => a + getOrderTotal(i), 0))}`;
+
+      document.getElementById('badge-catalogo').textContent = uniqueMaterialCount;
+      document.getElementById('badge-pedido').textContent = pedidoItems.length;
+      document.getElementById('badge-vir').textContent = virItems.length;
+      document.getElementById('badge-pagamento').textContent = pagItems.length;
+      document.getElementById('badge-distribuidoras').textContent = distributors.length;
+      document.getElementById('badge-historico').textContent = histItems.length;
+
+      const container = document.getElementById('mainContainer');
+      const extraContainer = document.getElementById('tabActionExtra');
+      const totalBanner = document.getElementById('currentTabTotalBanner');
+      const btnCopy = document.getElementById('btnCopyText');
+      const btnWpp = document.getElementById('btnSendWpp');
+      const filterSelect = document.getElementById('distributorFilter');
+
+      // =========================================================================
+      // ABA 1: LISTA GERAL DE MATERIAIS COM COTAÇÃO E CAIXINHA DE SELEÇÃO
+      // =========================================================================
+      if (currentTab === 'catalogo') {
+        filterSelect.style.display = 'block';
+        totalBanner.style.display = 'block';
+        btnCopy.style.display = 'none';
+        btnWpp.style.display = pedidoItems.length > 0 ? 'inline-flex' : 'none';
+        extraContainer.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openCatalogModal()">➕ Cadastrar Material / Preço</button>`;
+
+        const pedidoTotal = pedidoItems.reduce((acc, i) => acc + getOrderTotal(i), 0);
+        totalBanner.textContent = `Marcados p/ Pedido: ${pedidoItems.length} (${formatCurrency(pedidoTotal)})`;
+
+        // Filtrar ofertas
+        const filteredOffers = catalog.filter(c => {
+          const matchQuery = c.name.toLowerCase().includes(query) || c.distributor.toLowerCase().includes(query);
+          const matchDist = distFilter === 'ALL' ? true : c.distributor === distFilter;
+          return matchQuery && matchDist;
+        });
+
+        if (filteredOffers.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <p style="font-size:1.05rem; font-weight:600;">Nenhum material encontrado</p>
+              <p style="font-size:0.85rem; margin-top:4px;">Clique em <strong>+ Novo Material / Preço</strong> para cadastrar os preços de cada distribuidora.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Agrupar ofertas pelo nome do material para comparar distribuidoras lado a lado
+        const grouped = {};
+        filteredOffers.forEach(offer => {
+          const key = offer.name;
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(offer);
+        });
+
+        container.innerHTML = `<div class="catalog-grid">` + Object.keys(grouped).sort().map(matName => {
+          // Ordena ofertas do menor para o maior preço
+          const offers = grouped[matName].sort((a, b) => a.price - b.price);
+          const minPrice = offers[0].price;
+          const defaultUnit = offers[0].unit;
+
+          const offersHtml = offers.map(offer => {
+            const isCheapest = offers.length > 1 && offer.price === minPrice && offer.price > 0;
+            const existingOrder = pedidoItems.find(o => o.catalogId === offer.id);
+            const isChecked = Boolean(existingOrder);
+
+            return `
+              <div class="offer-row ${isCheapest ? 'cheapest' : ''} ${isChecked ? 'in-cart' : ''}">
+                <div class="offer-left">
+                  <input
+                    type="checkbox"
+                    class="order-checkbox"
+                    title="Marcar para adicionar em Materiais para Fazer Pedido"
+                    ${isChecked ? 'checked' : ''}
+                    onchange="toggleOfferInOrder('${offer.id}', this.checked)"
+                  />
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <span class="dist-name">🏢 ${escapeHtml(offer.distributor)}</span>
+                      ${isCheapest ? `<span class="cheapest-badge">🏆 Mais Barato</span>` : ''}
+                      ${isChecked ? `<span class="in-order-badge">✓ Na Lista de Pedido</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="offer-right">
+                  ${isChecked ? `
+                    <div class="inline-qty-box" title="Quantidade a pedir">
+                      <span>Qtd:</span>
+                      <input type="number" step="any" min="0.01" value="${existingOrder.qty}" onchange="updateInlineQty('${offer.id}', this.value)" />
+                      <span>${escapeHtml(offer.unit)}</span>
+                    </div>
+                  ` : ''}
+                  <div class="price-display">${formatCurrency(offer.price)} <span style="font-size:0.75rem; font-weight:500; color:var(--muted);">/${escapeHtml(offer.unit)}</span></div>
+                  <button class="btn btn-light btn-sm" title="Alterar preço" onclick="openCatalogModal('${offer.id}')">✏️ Preço</button>
+                  <button class="btn btn-danger btn-sm" title="Excluir oferta" onclick="deleteCatalogOffer('${offer.id}')">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="material-group-card">
+              <div class="material-group-header">
+                <div class="material-group-title">
+                  <span>📦 ${escapeHtml(matName)}</span>
+                  <span class="unit-tag">Unid: ${escapeHtml(defaultUnit)}</span>
+                </div>
+                <button class="btn btn-light btn-sm" onclick="openAddOfferForMaterial('${escapeHtml(matName).replace(/'/g, "\\'")}', '${escapeHtml(defaultUnit)}')">
+                  + Cotar em outra distribuidora
+                </button>
+              </div>
+              <div class="offers-list">
+                ${offersHtml}
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+        return;
+      }
+
+      // =========================================================================
+      // ABA 2: DISTRIBUIDORAS
+      // =========================================================================
+      if (currentTab === 'distribuidoras') {
+        filterSelect.style.display = 'none';
+        totalBanner.style.display = 'none';
+        btnCopy.style.display = 'none';
+        btnWpp.style.display = 'none';
+        extraContainer.innerHTML = `<button class="btn btn-purple btn-sm" onclick="openDistModal()">➕ Cadastrar Distribuidora</button>`;
+
+        const filteredDist = distributors.filter(d =>
+          d.name.toLowerCase().includes(query) ||
+          (d.note && d.note.toLowerCase().includes(query))
+        );
+
+        if (filteredDist.length === 0) {
+          container.innerHTML = `<div class="empty-state">Nenhuma distribuidora cadastrada.</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="items-list">` + filteredDist.map(d => {
+          const qtdItens = catalog.filter(c => c.distributor.toLowerCase() === d.name.toLowerCase()).length;
+          return `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">
+                  <span>🏢 ${escapeHtml(d.name)}</span>
+                  <span class="qty-pill">${qtdItens} material(is) cotado(s)</span>
+                </div>
+                <div class="item-meta">
+                  ${d.phone ? `<span>📱 WhatsApp: <strong>${escapeHtml(d.phone)}</strong></span>` : '<span>📱 Sem telefone cadastrado</span>'}
+                  ${d.note ? `<span>📝 ${escapeHtml(d.note)}</span>` : ''}
+                </div>
+              </div>
+              <div class="item-actions">
+                <button class="btn btn-light btn-sm" onclick="openDistModal('${d.id}')">✏️ Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteDistributor('${d.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+        return;
+      }
+
+      // =========================================================================
+      // ABA 3: LISTAS DE FLUXO (Pedido, Irão Vir, Pagamento, Pagos)
+      // =========================================================================
+      filterSelect.style.display = 'block';
+      totalBanner.style.display = 'block';
+      btnCopy.style.display = 'inline-flex';
+      btnWpp.style.display = 'inline-flex';
+
+      extraContainer.innerHTML = (currentTab === 'historico' && histItems.length > 0)
+        ? `<button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑️ Limpar Pagos</button>`
+        : '';
+
+      const visibleItems = orders.filter(item => {
+        const matchTab = item.status === currentTab;
+        const matchQuery = item.name.toLowerCase().includes(query) ||
+                           (item.distributor && item.distributor.toLowerCase().includes(query));
+        const matchDist = distFilter === 'ALL' ? true : item.distributor === distFilter;
+        return matchTab && matchQuery && matchDist;
+      });
+
+      const currentTabSum = visibleItems.reduce((acc, i) => acc + getOrderTotal(i), 0);
+      totalBanner.textContent = `Total desta lista: ${formatCurrency(currentTabSum)}`;
+
+      if (visibleItems.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p style="font-size:1.05rem; font-weight:600; margin-bottom:4px;">Nenhum material nesta etapa</p>
+            <p style="font-size:0.85rem;">Vá na aba <strong>Lista de Materiais & Preços</strong> e marque a caixinha ao lado da distribuidora mais barata.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="items-list">` + visibleItems.map(item => {
+        const totalItem = getOrderTotal(item);
+        let actionButtons = '';
+
+        if (item.status === 'pedido') {
+          actionButtons = `<button class="btn btn-primary btn-sm" onclick="moveOrder('${item.id}', 'vir')">Pedido Feito →</button>`;
+        } else if (item.status === 'vir') {
+          actionButtons = `
+            <button class="btn btn-light btn-sm" onclick="moveOrder('${item.id}', 'pedido')">← Voltar</button>
+            <button class="btn btn-success btn-sm" onclick="moveOrder('${item.id}', 'pagamento')">Chegou / Pagar →</button>
+          `;
+        } else if (item.status === 'pagamento') {
+          actionButtons = `
+            <button class="btn btn-light btn-sm" onclick="moveOrder('${item.id}', 'vir')">← Voltar</button>
+            <button class="btn btn-success btn-sm" onclick="moveOrder('${item.id}', 'historico')">✅ Pago</button>
+          `;
+        } else if (item.status === 'historico') {
+          actionButtons = `<button class="btn btn-light btn-sm" onclick="moveOrder('${item.id}', 'pagamento')">Reabrir</button>`;
+        }
+
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-title">
+                <span>${escapeHtml(item.name)}</span>
+                <span class="qty-pill">${item.qty} ${escapeHtml(item.unit || 'un')}</span>
+                ${item.distributor ? `<span class="dist-pill">🏢 ${escapeHtml(item.distributor)}</span>` : ''}
+                ${totalItem > 0 ? `<span class="price-pill">Total: ${formatCurrency(totalItem)}</span>` : ''}
+              </div>
+              <div class="item-meta">
+                <span>📅 ${item.updatedAt}</span>
+                <span>🏷️ Unitário: <strong>${formatCurrency(item.unitPrice)}</strong></span>
+              </div>
+            </div>
+            <div class="item-actions">
+              ${actionButtons}
+              <button class="btn btn-light btn-sm" title="Editar quantidade ou preço" onclick="openEditOrderModal('${item.id}')">✏️ Qtd / Preço</button>
+              <button class="btn btn-danger btn-sm" title="Remover" onclick="deleteOrder('${item.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    updateDatalistsAndFilters();
+    render();
+  </script>
+</body>
+</html>
